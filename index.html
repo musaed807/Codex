@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codex | تشفير الأكواد والملفات</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: #fff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* خلفية متحركة */
+        .cyber-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0,255,255,0.03) 0px, rgba(0,255,255,0.03) 2px, transparent 2px, transparent 4px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* شريط التنقل */
+        .navbar {
+            background: rgba(10, 10, 30, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #00ffff;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 5px;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .nav-links a:hover::before {
+            left: 100%;
+        }
+
+        .nav-links a:hover {
+            border-color: #00ffff;
+            box-shadow: 0 0 15px #00ffff;
+        }
+
+        .nav-links a.active {
+            background: #00ffff;
+            color: #0f0c29;
+            font-weight: bold;
+        }
+
+        /* الحاوية الرئيسية */
+        .container {
+            margin-top: 80px;
+            padding: 2rem 5%;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* قسم التشفير الرئيسي */
+        .encryption-section {
+            background: rgba(20, 20, 50, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, #00ffff, transparent);
+        }
+
+        .encryption-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .code-editor {
+            background: #1a1a2e;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid #00ffff;
+        }
+
+        .editor-header {
+            background: #16213e;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #00ffff;
+        }
+
+        .editor-header span {
+            color: #00ffff;
+            font-weight: bold;
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .editor-btn {
+            background: transparent;
+            border: 1px solid #00ffff;
+            color: #00ffff;
+            padding: 0.3rem 0.8rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .editor-btn:hover {
+            background: #00ffff;
+            color: #16213e;
+        }
+
+        textarea {
+            width: 100%;
+            height: 300px;
+            background: #0f0c29;
+            border: none;
+            padding: 1rem;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            direction: ltr;
+        }
+
+        textarea:focus {
+            outline: none;
+        }
+
+        /* بطاقات الإحصائيات */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(20, 20, 50, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid #00ffff;
+            text-align: center;
+            animation: glowPulse 2s infinite;
+        }
+
+        @keyframes glowPulse {
+            0% { box-shadow: 0 0 5px #00ffff; }
+            50% { box-shadow: 0 0 20px #00ffff; }
+            100% { box-shadow: 0 0 5px #00ffff; }
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00ffff;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #fff;
+            opacity: 0.8;
+        }
+
+        /* شبكة الأدوات */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .tool-card {
+            background: rgba(20, 20, 50, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid #00ffff;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.1), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .tool-card:hover::before {
+            opacity: 1;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            border-color: #ff00ff;
+        }
+
+        .tool-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .tool-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #00ffff;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn {
+            background: transparent;
+            border: 2px solid #00ffff;
+            color: #00ffff;
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(0, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s ease, height 0.5s ease;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            background: #00ffff;
+            color: #0f0c29;
+            box-shadow: 0 0 20px #00ffff;
+        }
+
+        /* جدول الأجهزة */
+        .devices-table {
+            background: rgba(20, 20, 50, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid #00ffff;
+            overflow-x: auto;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .table-header h2 {
+            color: #00ffff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: right;
+            padding: 1rem;
+            background: rgba(0, 255, 255, 0.1);
+            color: #00ffff;
+            font-weight: bold;
+            border-bottom: 2px solid #00ffff;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        tr:hover {
+            background: rgba(0, 255, 255, 0.05);
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: #00ff00;
+            color: #000;
+        }
+
+        .status-inactive {
+            background: #ff0000;
+            color: #fff;
+        }
+
+        .status-encrypted {
+            background: #00ffff;
+            color: #000;
+        }
+
+        /* النوافذ المنبثقة */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 2rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            border: 2px solid #00ffff;
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: #00ffff;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            direction: ltr;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            box-shadow: 0 0 20px #00ffff;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn-primary {
+            background: #00ffff;
+            color: #0f0c29;
+        }
+
+        .modal-btn-primary:hover {
+            box-shadow: 0 0 20px #00ffff;
+        }
+
+        .modal-btn-secondary {
+            background: transparent;
+            border: 2px solid #00ffff;
+            color: #00ffff;
+        }
+
+        .modal-btn-secondary:hover {
+            background: #00ffff;
+            color: #0f0c29;
+        }
+
+        /* مؤشر التشفير */
+        .encryption-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* تذييل الصفحة */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: rgba(255, 255, 255, 0.5);
+            border-top: 1px solid rgba(0, 255, 255, 0.2);
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-bg"></div>
+
+    <!-- شريط التنقل -->
+    <nav class="navbar">
+        <div class="logo">⌨️ CodeCipher Pro</div>
+        <div class="nav-links">
+            <a href="#" class="active">الرئيسية</a>
+            <a href="#">تشفير</a>
+            <a href="#">أجهزة</a>
+            <a href="#">أكواد</a>
+            <a href="#">API</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- بطاقات الإحصائيات -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🔐</div>
+                <div class="stat-value" id="encryptedFiles">0</div>
+                <div class="stat-label">ملفات مشفرة</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💻</div>
+                <div class="stat-value" id="registeredDevices">0</div>
+                <div class="stat-label">أجهزة مسجلة</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🌐</div>
+                <div class="stat-value" id="activeIPs">0</div>
+                <div class="stat-label">IPs نشطة</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🔑</div>
+                <div class="stat-value" id="generatedKeys">0</div>
+                <div class="stat-label">مفاتيح مولدة</div>
+            </div>
+        </div>
+
+        <!-- قسم التشفير الرئيسي -->
+        <div class="encryption-section">
+            <div class="section-title">
+                <span>🔒 مشفر الأكواد والملفات</span>
+            </div>
+            <div class="encryption-grid">
+                <div class="code-editor">
+                    <div class="editor-header">
+                        <span>📝 الإدخال</span>
+                        <div class="editor-actions">
+                            <button class="editor-btn" onclick="loadFile()">📂 تحميل</button>
+                            <button class="editor-btn" onclick="clearInput()">🗑️ مسح</button>
+                        </div>
+                    </div>
+                    <textarea id="inputCode" placeholder="أدخل الكود أو النص المراد تشفيره هنا..." dir="ltr"></textarea>
+                </div>
+                <div class="code-editor">
+                    <div class="editor-header">
+                        <span>🔐 الإخراج المشفر</span>
+                        <div class="editor-actions">
+                            <button class="editor-btn" onclick="copyOutput()">📋 نسخ</button>
+                            <button class="editor-btn" onclick="downloadOutput()">💾 تحميل</button>
+                        </div>
+                    </div>
+                    <textarea id="outputCode" placeholder="النتيجة المشفرة ستظهر هنا..." dir="ltr" readonly></textarea>
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button class="btn" style="width: auto;" onclick="encryptCode()">🔐 تشفير</button>
+                <button class="btn" style="width: auto;" onclick="decryptCode()">🔓 فك التشفير</button>
+                <select id="encryptionMethod" style="background: #16213e; color: #00ffff; border: 2px solid #00ffff; padding: 0.8rem; border-radius: 10px;">
+                    <option value="aes">AES-256</option>
+                    <option value="base64">Base64</option>
+                    <option value="rot13">ROT13</option>
+                    <option value="custom">مخصص + مفتاح</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- أدوات التشفير -->
+        <div class="tools-grid">
+            <div class="tool-card">
+                <div class="tool-icon">🔑</div>
+                <div class="tool-title">توليد المفاتيح</div>
+                <p>توليد مفاتيح تشفير عشوائية قوية</p>
+                <button class="btn" onclick="generateKey()">توليد مفتاح جديد</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">📱</div>
+                <div class="tool-title">تسجيل جهاز</div>
+                <p>تسجيل جهاز جديد مع معلومات الـ IP</p>
+                <button class="btn" onclick="showDeviceModal()">تسجيل جهاز</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">🌐</div>
+                <div class="tool-title">حظر IP</div>
+                <p>إدارة وحظر عناوين IP غير المرغوب فيها</p>
+                <button class="btn" onclick="showIPModal()">إدارة IPs</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">📦</div>
+                <div class="tool-title">تشفير ملفات</div>
+                <p>تشفير الملفات بأنواعها المختلفة</p>
+                <button class="btn" onclick="encryptFile()">تشفير ملف</button>
+            </div>
+        </div>
+
+        <!-- جدول الأجهزة والـ IPs -->
+        <div class="devices-table">
+            <div class="table-header">
+                <h2>📊 الأجهزة المسجلة وعناوين IP</h2>
+                <button class="btn" style="width: auto;" onclick="refreshDevices()">🔄 تحديث</button>
+            </div>
+            <table id="devicesTable">
+                <thead>
+                    <tr>
+                        <th>اسم الجهاز</th>
+                        <th>عنوان IP</th>
+                        <th>المفتاح الخاص</th>
+                        <th>آخر نشاط</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="devicesTableBody">
+                    <!-- يتم ملؤها بواسطة JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- قسم الأكواد المولدة -->
+        <div class="encryption-section" style="margin-top: 2rem;">
+            <div class="section-title">
+                <span>🔑 الأكواد والمفاتيح المولدة</span>
+            </div>
+            <div id="generatedKeysList" style="display: grid; gap: 1rem;">
+                <!-- يتم إضافة الأكواد هنا -->
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل جهاز -->
+    <div class="modal" id="deviceModal">
+        <div class="modal-content">
+            <h3 class="modal-title">📱 تسجيل جهاز جديد</h3>
+            <input type="text" class="modal-input" id="deviceName" placeholder="اسم الجهاز">
+            <input type="text" class="modal-input" id="deviceIP" placeholder="عنوان IP" readonly>
+            <input type="text" class="modal-input" id="deviceMAC" placeholder="MAC Address" readonly>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-primary" onclick="registerDevice()">تسجيل</button>
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal('deviceModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إدارة IP -->
+    <div class="modal" id="ipModal">
+        <div class="modal-content">
+            <h3 class="modal-title">🌐 إدارة عناوين IP</h3>
+            <input type="text" class="modal-input" id="ipAddress" placeholder="عنوان IP">
+            <select class="modal-input" id="ipAction">
+                <option value="block">حظر</option>
+                <option value="allow">السماح</option>
+                <option value="whitelist">قائمة بيضاء</option>
+            </select>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-primary" onclick="manageIP()">تنفيذ</button>
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal('ipModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة المفتاح المولد -->
+    <div class="modal" id="keyModal">
+        <div class="modal-content">
+            <h3 class="modal-title">🔑 مفتاح جديد</h3>
+            <input type="text" class="modal-input" id="generatedKey" readonly>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-primary" onclick="copyKey()">نسخ المفتاح</button>
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal('keyModal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- تذييل الصفحة -->
+    <div class="footer">
+        <span>CodeCipher Pro © 2026 - نظام تشفير متقدم مع حماية IP</span>
+    </div>
+
+    <script>
+        // متغيرات عامة
+        let devices = [];
+        let encryptedFiles = 0;
+        let generatedKeys = 0;
+        let blockedIPs = [];
+        let encryptionKeys = [];
+
+        // دوال التشفير
+        function encryptCode() {
+            const input = document.getElementById('inputCode').value;
+            const method = document.getElementById('encryptionMethod').value;
+            
+            if (!input) {
+                alert('الرجاء إدخال نص للتشفير');
+                return;
+            }
+
+            let output = '';
+            
+            switch(method) {
+                case 'base64':
+                    output = btoa(input);
+                    break;
+                case 'rot13':
+                    output = input.replace(/[a-zA-Z]/g, function(c) {
+                        return String.fromCharCode((c <= 'Z' ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26);
+                    });
+                    break;
+                case 'aes':
+                    // محاكاة تشفير AES
+                    output = 'AES_ENC(' + btoa(input) + ')';
+                    break;
+                case 'custom':
+                    const key = prompt('أدخل مفتاح التشفير:');
+                    if (key) {
+                        output = 'CUSTOM_ENC(' + btoa(key + ':' + input) + ')';
+                    }
+                    break;
+            }
+            
+            document.getElementById('outputCode').value = output;
+            encryptedFiles++;
+            document.getElementById('encryptedFiles').textContent = encryptedFiles;
+            
+            // تسجيل عملية التشفير
+            logEncryption('تشفير', method, input.length);
+        }
+
+        function decryptCode() {
+            const input = document.getElementById('outputCode').value;
+            const method = document.getElementById('encryptionMethod').value;
+            
+            if (!input) {
+                alert('الرجاء إدخال نص لفك التشفير');
+                return;
+            }
+
+            let output = '';
+            
+            try {
+                switch(method) {
+                    case 'base64':
+                        output = atob(input);
+                        break;
+                    case 'rot13':
+                        output = input.replace(/[a-zA-Z]/g, function(c) {
+                            return String.fromCharCode((c <= 'Z' ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26);
+                        });
+                        break;
+                    case 'aes':
+                        if (input.startsWith('AES_ENC(')) {
+                            output = atob(input.substring(8, input.length - 1));
+                        }
+                        break;
+                    case 'custom':
+                        if (input.startsWith('CUSTOM_ENC(')) {
+                            const key = prompt('أدخل مفتاح فك التشفير:');
+                            if (key) {
+                                const decoded = atob(input.substring(11, input.length - 1));
+                                if (decoded.startsWith(key + ':')) {
+                                    output = decoded.substring(key.length + 1);
+                                } else {
+                                    alert('مفتاح غير صحيح');
+                                }
+                            }
+                        }
+                        break;
+                }
+            } catch(e) {
+                alert('خطأ في فك التشفير');
+            }
+            
+            if (output) {
+                document.getElementById('inputCode').value = output;
+            }
+        }
+
+        // توليد مفتاح عشوائي
+        function generateKey() {
+            const length = 32;
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()';
+            let key = '';
+            
+            for (let i = 0; i < length; i++) {
+                key += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            
+            generatedKeys++;
+            document.getElementById('generatedKeys').textContent = generatedKeys;
+            
+            // حفظ المفتاح
+            encryptionKeys.push({
+                key: key,
+                date: new Date().toLocaleString(),
+                used: false
+            });
+            
+            // عرض المفتاح
+            document.getElementById('generatedKey').value = key;
+            showModal('keyModal');
+            
+            // إضافة إلى قائمة المفاتيح
+            addKeyToList(key);
+        }
+
+        // إضافة مفتاح إلى القائمة
+        function addKeyToList(key) {
+            const keysList = document.getElementById('generatedKeysList');
+            const keyElement = document.createElement('div');
+            keyElement.style.cssText = 'background: rgba(0,255,255,0.1); padding: 1rem; border-radius: 10px; border: 1px solid #00ffff; display: flex; justify-content: space-between; align-items: center;';
+            keyElement.innerHTML = `
+                <span style="font-family: monospace; direction: ltr;">${key}</span>
+                <div>
+                    <button class="editor-btn" onclick="copyText('${key}')">📋 نسخ</button>
+                    <button class="editor-btn" onclick="useKey('${key}')">🔐 استخدام</button>
+                </div>
+            `;
+            keysList.appendChild(keyElement);
+        }
+
+        // تسجيل جهاز جديد
+        function registerDevice() {
+            const deviceName = document.getElementById('deviceName').value;
+            if (!deviceName) {
+                alert('الرجاء إدخال اسم الجهاز');
+                return;
+            }
+
+            // إنشاء مفتاح خاص للجهاز
+            const deviceKey = generateDeviceKey();
+            
+            const newDevice = {
+                id: devices.length + 1,
+                name: deviceName,
+                ip: document.getElementById('deviceIP').value,
+                mac: document.getElementById('deviceMAC').value,
+                key: deviceKey,
+                lastActive: 'الآن',
+                status: 'نشط',
+                encrypted: true
+            };
+            
+            devices.push(newDevice);
+            updateDevicesTable();
+            updateStats();
+            closeModal('deviceModal');
+            
+            // إضافة IP جديد
+            addIPToList(newDevice.ip);
+        }
+
+        // توليد مفتاح جهاز
+        function generateDeviceKey() {
+            return 'DEV-' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+        }
+
+        // تحديث جدول الأجهزة
+        function updateDevicesTable() {
+            const tbody = document.getElementById('devicesTableBody');
+            tbody.innerHTML = '';
+            
+            devices.forEach(device => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${device.name}</td>
+                    <td dir="ltr">${device.ip}</td>
+                    <td dir="ltr"><span style="color: #00ff00;">${device.key.substring(0, 15)}...</span></td>
+                    <td>${device.lastActive}</td>
+                    <td><span class="status-badge ${device.status === 'نشط' ? 'status-active' : 'status-inactive'}">${device.status}</span></td>
+                    <td>
+                        <button class="editor-btn" onclick="encryptDevice(${device.id})">🔒 تشفير</button>
+                        <button class="editor-btn" onclick="blockDevice(${device.id})">🚫 حظر</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // تحديث الإحصائيات
+        function updateStats() {
+            document.getElementById('registeredDevices').textContent = devices.length;
+            document.getElementById('activeIPs').textContent = devices.length + blockedIPs.length;
+            document.getElementById('generatedKeys').textContent = generatedKeys;
+            document.getElementById('encryptedFiles').textContent = encryptedFiles;
+        }
+
+        // إضافة IP إلى القائمة
+        function addIPToList(ip) {
+            if (!blockedIPs.includes(ip)) {
+                console.log('IP جديد مضاف:', ip);
+            }
+        }
+
+        // إدارة IP
+        function manageIP() {
+            const ip = document.getElementById('ipAddress').value;
+            const action = document.getElementById('ipAction').value;
+            
+            if (!ip) {
+                alert('الرجاء إدخال عنوان IP');
+                return;
+            }
+            
+            if (action === 'block') {
+                blockedIPs.push(ip);
+                alert(`تم حظر IP: ${ip}`);
+            } else if (action === 'allow') {
+                blockedIPs = blockedIPs.filter(i => i !== ip);
+                alert(`تم السماح لـ IP: ${ip}`);
+            }
+            
+            closeModal('ipModal');
+        }
+
+        // تشفير ملف (محاكاة)
+        function encryptFile() {
+            alert('جاري تجهيز نظام تشفير الملفات...');
+            encryptedFiles++;
+            updateStats();
+        }
+
+        // تحميل ملف
+        function loadFile() {
+            alert('جاري تجهيز نظام تحميل الملفات...');
+        }
+
+        // نسخ الناتج
+        function copyOutput() {
+            const output = document.getElementById('outputCode').value;
+            if (output) {
+                navigator.clipboard.writeText(output);
+                alert('تم النسخ بنجاح');
+            }
+        }
+
+        // نسخ نص
+        function copyText(text) {
+            navigator.clipboard.writeText(text);
+            alert('تم النسخ بنجاح');
+        }
+
+        // نسخ المفتاح
+        function copyKey() {
+            const key = document.getElementById('generatedKey').value;
+            navigator.clipboard.writeText(key);
+            alert('تم نسخ المفتاح');
+        }
+
+        // تحميل الناتج
+        function downloadOutput() {
+            const output = document.getElementById('outputCode').value;
+            if (output) {
+                const blob = new Blob([output], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'encrypted_' + Date.now() + '.txt';
+                a.click();
+            }
+        }
+
+        // مسح الإدخال
+        function clearInput() {
+            document.getElementById('inputCode').value = '';
+        }
+
+        // استخدام مفتاح
+        function useKey(key) {
+            document.getElementById('encryptionMethod').value = 'custom';
+            alert('تم تعيين المفتاح للتشفير المخصص');
+        }
+
+        // تشفير جهاز
+        function encryptDevice(deviceId) {
+            const device = devices.find(d => d.id === deviceId);
+            if (device) {
+                device.encrypted = !device.encrypted;
+                alert(`تم ${device.encrypted ? 'تشفير' : 'فك تشفير'} الجهاز ${device.name}`);
+            }
+        }
+
+        // حظر جهاز
+        function blockDevice(deviceId) {
+            const device = devices.find(d => d.id === deviceId);
+            if (device) {
+                device.status = device.status === 'نشط' ? 'محظور' : 'نشط';
+                updateDevicesTable();
+            }
+        }
+
+        // تحديث الأجهزة
+        function refreshDevices() {
+            devices.forEach(device => {
+                device.lastActive = 'منذ لحظات';
+                device.status = Math.random() > 0.2 ? 'نشط' : 'غير نشط';
+            });
+            updateDevicesTable();
+        }
+
+        // تسجيل عملية تشفير
+        function logEncryption(type, method, size) {
+            console.log(`[تشفير] ${type} | الطريقة: ${method} | الحجم: ${size}`);
+        }
+
+        // عرض نافذة
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+
+        // إغلاق نافذة
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // عرض نافذة تسجيل جهاز
+        function showDeviceModal() {
+            document.getElementById('deviceIP').value = '192.168.1.' + Math.floor(Math.random() * 255);
+            document.getElementById('deviceMAC').value = generateMAC();
+            showModal('deviceModal');
+        }
+
+        // عرض نافذة إدارة IP
+        function showIPModal() {
+            document.getElementById('ipAddress').value = '';
+            showModal('ipModal');
+        }
+
+        // توليد MAC عشوائي
+        function generateMAC() {
+            return 'XX:XX:XX:XX:XX:XX'.replace(/X/g, function() {
+                return '0123456789ABCDEF'.charAt(Math.floor(Math.random() * 16));
+            });
+        }
+
+        // تهيئة الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            // إضافة بعض الأجهزة الافتراضية
+            const demoDevices = [
+                { name: 'سيرفر رئيسي', ip: '192.168.1.100', mac: '00:1A:2B:3C:4D:5E', status: 'نشط' },
+                { name: 'محطة عمل', ip: '192.168.1.150', mac: 'AA:BB:CC:DD:EE:FF', status: 'نشط' },
+                { name: 'جهاز خارجي', ip: '10.0.0.45', mac: '11:22:33:44:55:66', status: 'غير نشط' }
+            ];
+            
+            demoDevices.forEach((demo, index) => {
+                const device = {
+                    id: index + 1,
+                    name: demo.name,
+                    ip: demo.ip,
+                    mac: demo.mac,
+                    key: generateDeviceKey(),
+                    lastActive: 'منذ 5 دقائق',
+                    status: demo.status,
+                    encrypted: true
+                };
+                devices.push(device);
+            });
+            
+            updateDevicesTable();
+            updateStats();
+            
+            // توليد مفتاح افتراضي
+            setTimeout(() => {
+                generateKey();
+            }, 1000);
+        });
+
+        // منع النسخ غير المصرح به
+        document.addEventListener('contextmenu', function(e) {
+            if (!e.target.classList.contains('modal-input') && !e.target.classList.contains('btn')) {
+                e.preventDefault();
+            }
+        });
+
+        // مراقبة التغييرات
+        setInterval(() => {
+            devices.forEach(device => {
+                if (Math.random() > 0.9) {
+                    device.lastActive = 'منذ ' + Math.floor(Math.random() * 10 + 1) + ' دقائق';
+                }
+            });
+            updateDevicesTable();
+        }, 10000);
+    </script>
+</body>
+</html>
